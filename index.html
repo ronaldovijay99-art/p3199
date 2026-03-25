@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Message</title>
+    <style>
+        :root {
+            --env-color: #ff4d6d;
+            --env-dark: #c9184a;
+            --paper-color: #fff0f3;
+            --heart-red: #ff0054;
+            --bg-color: #ffe5ec;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box {
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2);
+            text-align: center; width: 85%; max-width: 320px;
+        }
+
+        input { 
+            width: 100%; padding: 15px; border: 2px solid #ffccd5; 
+            border-radius: 12px; outline: none; margin-bottom: 15px; 
+            font-size: 16px; text-align: center;
+        }
+
+        .btn-main { 
+            width: 100%; padding: 15px; background: var(--env-color); 
+            color: white; border: none; border-radius: 12px; 
+            cursor: pointer; font-weight: bold; font-size: 16px;
+            box-shadow: 0 4px 10px rgba(201, 24, 74, 0.3);
+        }
+
+        /* --- ENVELOPE SECTION --- */
+        #main-content {
+            display: none; opacity: 0;
+            flex-direction: column; align-items: center;
+            transition: opacity 0.8s ease;
+            width: 100%;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 280px; height: 180px;
+            background-color: var(--env-dark);
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        .letter {
+            position: absolute; bottom: 0; left: 5%; width: 90%; height: 95%;
+            background: var(--paper-color); padding: 20px;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2; text-align: center;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .envelope {
+            position: absolute; width: 100%; height: 100%;
+            background-color: var(--env-color); z-index: 3;
+        }
+
+        .envelope::before {
+            content: ""; position: absolute; z-index: 4;
+            border-top: 90px solid transparent;
+            border-right: 140px solid var(--env-dark);
+            border-bottom: 90px solid var(--env-dark);
+            border-left: 140px solid var(--env-dark);
+        }
+
+        .flap {
+            position: absolute; top: 0; width: 0; height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 95px solid var(--env-color);
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 5;
+        }
+
+        .envelope-wrapper.is-open .flap { transform: rotateX(180deg); z-index: 1; }
+        .envelope-wrapper.is-open .letter { transform: translateY(-130px); }
+
+        #open-btn { width: 200px; transition: all 0.3s ease; }
+
+        .heart {
+            position: absolute; pointer-events: none; z-index: 10;
+            font-size: 22px; will-change: transform, opacity;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+            100% { transform: translate3d(var(--x), -500px, 0) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: var(--env-dark); margin-top: 0;">Special Message</h2>
+            <input type="password" id="pw" placeholder="Enter Password">
+            <button class="btn-main" onclick="unlock()">Unlock</button>
+            <p id="error" style="color: var(--env-dark); font-size: 13px; display: none; margin-top: 10px;">Incorrect Password</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="flap"></div>
+            <div class="envelope"></div>
+            <div class="letter">
+                <h3 style="color:var(--env-dark); margin: 0 0 10px 0;">For Priya ❤️</h3>
+                <p style="font-size: 14px; line-height: 1.5; color: #444;">
+                    You’ve unlocked the secret! <br>
+                   "Happy Birthday! Cheers to another year of you being amazing. I know I’ve tried to irritate you at times, but I never once intended to insult you.
+Even though I won't have a physical presence in your life, I’ve tried everything possible to stay a part of it—and I’ll continue to do my best without any expectations. 
+I know your true worth better than anyone. Have the best day!".
+                </p>
+            </div>
+        </div>
+        <button id="open-btn" class="btn-main" onclick="openLetter()">Open Letter</button>
+    </div>
+
+    <script>
+        const env = document.getElementById('envelope');
+        const openBtn = document.getElementById('open-btn');
+
+        function unlock() {
+            const pass = document.getElementById('pw').value.toLowerCase();
+            // PASSWORD IS NOW 'priya'
+            if(pass === 'priya') {
+                document.getElementById('pw').blur(); // Hides mobile keyboard
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'flex';
+                    setTimeout(() => document.getElementById('main-content').style.opacity = '1', 50);
+                }, 500);
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        function openLetter() {
+            env.classList.add('is-open');
+            openBtn.style.opacity = '0';
+            openBtn.style.pointerEvents = 'none';
+            setInterval(createHeart, 400); 
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart';
+            const rect = env.getBoundingClientRect();
+            heart.style.left = (rect.left + rect.width/2 - 10) + 'px';
+            heart.style.top = rect.top + 'px';
+            const drift = (Math.random() - 0.5) * 250;
+            heart.style.setProperty('--x', drift + 'px');
+            heart.style.animation = `floatUp ${3 + Math.random() * 2}s ease-out forwards`;
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4500);
+        }
+
+        document.getElementById('pw').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') unlock();
+        });
+    </script>
+</body>
+</html>
